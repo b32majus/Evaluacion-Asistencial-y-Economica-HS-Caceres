@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HS Cáceres · Asistente de recogida de datos</title>
+  <style>
+    :root{
+      --ink:#2C3E4A;
+      --ink-soft:#405B69;
+      --sage:#8CA888;
+      --sage-soft:#E8F0E6;
+      --stone:#F8F6F2;
+      --paper:#FFFFFF;
+      --line:#DCE4E0;
+      --muted:#6B7280;
+      --terracotta:#C07A64;
+      --terracotta-soft:#FFF1EC;
+      --blue-soft:#EAF3F7;
+      --green:#4F8A63;
+      --red:#A64F4F;
+      --shadow:0 12px 32px rgba(44,62,74,.10);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color:var(--ink);
+      background:linear-gradient(180deg,#F8F6F2 0%,#EEF3EF 100%);
+      line-height:1.45;
+    }
+    header{
+      background:linear-gradient(135deg,var(--ink) 0%,#3B5B6A 100%);
+      color:white;
+      padding:26px 32px;
+      border-bottom:5px solid var(--sage);
+    }
+    .header-inner{
+      max-width:1240px;
+      margin:0 auto;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:22px;
+    }
+    h1{margin:0;font-size:1.55rem;letter-spacing:-.02em}
+    header p{margin:.35rem 0 0;opacity:.9;max-width:850px}
+    .badge{
+      border:1px solid rgba(255,255,255,.25);
+      background:rgba(255,255,255,.1);
+      padding:8px 12px;
+      border-radius:999px;
+      white-space:nowrap;
+      font-weight:700;
+      font-size:.83rem;
+    }
+    main{max-width:1240px;margin:24px auto 60px;padding:0 20px}
+    .notice{
+      background:var(--paper);
+      border:1px solid var(--line);
+      border-left:5px solid var(--sage);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px 18px;
+      margin-bottom:18px;
+    }
+    .notice.warn{border-left-color:var(--terracotta);background:var(--terracotta-soft)}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+    .tab{
+      border:1px solid var(--line);
+      background:white;
+      color:var(--ink-soft);
+      padding:12px 15px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:800;
+      transition:.18s;
+    }
+    .tab:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(44,62,74,.08)}
+    .tab.active{background:var(--ink);color:white;border-color:var(--ink)}
+    .panel{display:none}
+    .panel.active{display:block}
+    .layout{
+      display:grid;
+      grid-template-columns:280px 1fr;
+      gap:18px;
+      align-items:start;
+    }
+    @media(max-width:980px){.layout{grid-template-columns:1fr}.side{position:static!important}}
+    .side{
+      position:sticky;
+      top:14px;
+      background:white;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:14px;
+    }
+    .side h3{font-size:.95rem;margin:0 0 10px;color:var(--ink)}
+    .side a{
+      display:block;
+      text-decoration:none;
+      color:var(--ink-soft);
+      padding:9px 10px;
+      border-radius:12px;
+      font-weight:700;
+      font-size:.88rem;
+    }
+    .side a:hover{background:var(--sage-soft)}
+    .card{
+      background:white;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:20px;
+      margin-bottom:18px;
+    }
+    .card h2{
+      margin:0 0 8px;
+      font-size:1.15rem;
+      color:var(--ink);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .card .lead{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      background:var(--sage-soft);
+      border:1px solid var(--line);
+      color:var(--ink);
+      border-radius:999px;
+      padding:5px 9px;
+      font-size:.76rem;
+      font-weight:800;
+      white-space:nowrap;
+    }
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+    @media(max-width:760px){.grid,.grid-3{grid-template-columns:1fr}.header-inner{flex-direction:column}}
+    .field{margin-bottom:13px}
+    label{
+      display:flex;
+      align-items:center;
+      gap:7px;
+      margin-bottom:6px;
+      color:var(--ink-soft);
+      font-weight:800;
+      font-size:.9rem;
+    }
+    input,select,textarea{
+      width:100%;
+      border:1px solid #CCD7D2;
+      border-radius:12px;
+      padding:10px 11px;
+      min-height:42px;
+      color:var(--ink);
+      font-family:inherit;
+      font-size:.95rem;
+      background:white;
+    }
+    textarea{min-height:84px;resize:vertical}
+    input:focus,select:focus,textarea:focus{
+      outline:none;
+      border-color:var(--sage);
+      box-shadow:0 0 0 4px rgba(140,168,136,.18);
+    }
+    .hint{font-size:.8rem;color:var(--muted);margin-top:5px}
+    .help{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:18px;height:18px;
+      flex:0 0 auto;
+      border-radius:50%;
+      background:var(--sage-soft);
+      border:1px solid var(--sage);
+      color:var(--ink);
+      font-size:.75rem;
+      cursor:help;
+      position:relative;
+    }
+    .help .tip{
+      position:absolute;
+      left:50%;
+      bottom:135%;
+      transform:translateX(-50%);
+      visibility:hidden;
+      opacity:0;
+      width:min(390px,82vw);
+      background:#243843;
+      color:white;
+      border-radius:12px;
+      padding:12px 13px;
+      font-weight:500;
+      font-size:.82rem;
+      line-height:1.35;
+      box-shadow:0 12px 30px rgba(0,0,0,.25);
+      transition:.14s;
+      z-index:50;
+    }
+    .help .tip:after{
+      content:"";
+      position:absolute;
+      left:50%;
+      top:100%;
+      margin-left:-6px;
+      border-width:6px;
+      border-style:solid;
+      border-color:#243843 transparent transparent transparent;
+    }
+    .help:hover .tip,.help:focus .tip{visibility:visible;opacity:1}
+    .quick{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+    button,.btn{
+      border:1px solid var(--line);
+      background:var(--stone);
+      color:var(--ink-soft);
+      border-radius:12px;
+      padding:9px 12px;
+      cursor:pointer;
+      font-weight:800;
+      font-family:inherit;
+      transition:.16s;
+    }
+    button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(44,62,74,.08)}
+    .btn.primary{background:var(--ink);border-color:var(--ink);color:white}
+    .btn.sage{background:var(--sage);border-color:var(--sage);color:white}
+    .btn.warn{background:var(--terracotta);border-color:var(--terracotta);color:white}
+    .btn.ghost{background:white}
+    .btn.small{font-size:.8rem;padding:7px 9px}
+    .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+    .progress-box{
+      background:white;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:14px;
+      margin-bottom:18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .bar{width:min(360px,100%);height:12px;background:#E6ECE9;border-radius:999px;overflow:hidden}
+    .bar div{height:100%;width:0%;background:linear-gradient(90deg,var(--sage),#5F9072);transition:.2s}
+    .context{
+      background:var(--blue-soft);
+      border:1px solid #D0E2EA;
+      border-radius:14px;
+      padding:13px;
+      margin:10px 0 14px;
+      color:var(--ink-soft);
+      font-size:.92rem;
+    }
+    .rule{
+      padding:11px 12px;
+      border-radius:12px;
+      margin:8px 0;
+      font-size:.88rem;
+    }
+    .rule.ok{background:#ECF6EE;border:1px solid #BDDBC5;color:#315F42}
+    .rule.warn{background:var(--terracotta-soft);border:1px solid #E8B6A3;color:#794235}
+    .event-list{display:flex;flex-direction:column;gap:12px;margin:10px 0}
+    .event-card{
+      background:#FBFBF8;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:14px;
+      position:relative;
+    }
+    .event-card h4{margin:0 0 10px;color:var(--ink-soft)}
+    .remove{
+      position:absolute;
+      top:10px;
+      right:10px;
+      background:#F4E9E5;
+      color:#873E34;
+      border:none;
+      padding:4px 8px;
+      border-radius:9px;
+      font-weight:900;
+    }
+    .subsection{
+      margin-top:12px;
+      padding:12px;
+      border-radius:14px;
+      background:var(--stone);
+      border:1px solid #E3DED5;
+    }
+    .hidden{display:none!important}
+    .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 18px}
+    @media(max-width:900px){.kpi{grid-template-columns:1fr 1fr}}
+    .kpi-card{
+      background:white;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:14px;
+      box-shadow:0 8px 18px rgba(44,62,74,.06);
+    }
+    .kpi-card b{font-size:1.4rem;display:block}
+    .kpi-card span{color:var(--muted);font-size:.82rem}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:white}
+    table{width:100%;border-collapse:collapse;min-width:760px}
+    th,td{padding:10px;border-bottom:1px solid var(--line);font-size:.86rem;text-align:left;vertical-align:top}
+    th{background:var(--ink);color:white}
+    tr:hover td{background:#FBFBF7}
+    .footer-note{text-align:center;color:var(--muted);font-size:.82rem;margin:24px 0}
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>Asistente de recogida de datos · Evaluación asistencial y económica HS Cáceres</h1>
+      <p>Herramienta local para facilitar la extracción retrospectiva anonimizada del impacto del circuito asistencial de hidradenitis supurativa.</p>
+    </div>
+    <div class="badge">Local · Sin servidor · Importa/continúa/exporta</div>
+  </div>
+</header>
+
+<main>
+  <div class="notice">
+    <strong>Antes de empezar:</strong> introduce únicamente códigos anonimizados. No introduzcas nombre, CIP ni número de historia clínica en esta herramienta. La correspondencia código-paciente debe quedar custodiada en el hospital/equipo de Calidad Asistencial.
+  </div>
+
+  <div class="notice warn" id="sessionNotice">
+    Cargando estado de sesión...
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="patientPanel">1 · Ficha paciente</button>
+    <button class="tab" data-tab="plasticPanel">2 · Deep dive Cirugía Plástica</button>
+    <button class="tab" data-tab="recordsPanel">3 · Registros guardados</button>
+    <button class="tab" data-tab="exportPanel">4 · Exportar / importar</button>
+  </div>
+
+  <section id="patientPanel" class="panel active">
+    <div class="progress-box">
+      <div>
+        <strong>Completitud de campos principales:</strong> <span id="completionText">0%</span>
+        <div class="hint">Los campos opcionales no penalizan. “No disponible” es válido si el dato no está claramente registrado.</div>
+      </div>
+      <div class="bar"><div id="completionBar"></div></div>
+      <div class="actions">
+        <button class="btn sage small" onclick="savePatient()">Guardar paciente</button>
+        <button class="btn ghost small" onclick="clearPatientForm()">Limpiar ficha</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <nav class="side">
+        <h3>Guía rápida</h3>
+        <a href="#sec1">1. Subcohorte</a>
+        <a href="#sec2">2. Fechas e índice</a>
+        <a href="#sec3">3. Situación en fecha índice</a>
+        <a href="#sec4">4. Recursos no quirúrgicos</a>
+        <a href="#sec5">5. Cirugía e ingresos</a>
+        <a href="#sec6">6. Tratamiento y resultado</a>
+        <a href="#sec7">7. Observaciones</a>
+        <div class="rule ok"><strong>0</strong> = revisado y no hubo evento.</div>
+        <div class="rule warn"><strong>No disponible</strong> = no se puede comprobar.</div>
+        <div class="rule warn"><strong>No aplica</strong> = no corresponde.</div>
+      </nav>
+
+      <div>
+        <div class="card" id="sec1">
+          <h2>1. ¿Qué tipo de paciente estás registrando? <span class="pill">Principal</span></h2>
+          <p class="lead">Esta selección determina cómo interpretar la fecha índice y qué comparación alimentará después el análisis.</p>
+
+          <div class="grid">
+            <div class="field">
+              <label>Código paciente anonimizado
+                <span class="help">i<span class="tip">Código interno no identificativo. No introducir nombre, CIP ni número de historia clínica.</span></span>
+              </label>
+              <input id="p_code" data-required="1" placeholder="Ej: A1-001"/>
+            </div>
+            <div class="field">
+              <label>Subcohorte
+                <span class="help">i<span class="tip">A1/A2 analizan diagnóstico dermatológico antes vs ahora. B1/B2 analizan evolución de la consulta multidisciplinar inicial vs actual.</span></span>
+              </label>
+              <select id="p_subcohort" data-required="1" onchange="onSubcohortChange()">
+                <option value="">Seleccionar...</option>
+                <option value="A1">A1 · Diagnóstico dermatológico pre-proyecto</option>
+                <option value="A2">A2 · Diagnóstico dermatológico post-proyecto</option>
+                <option value="B1">B1 · Multidisciplinar inicial</option>
+                <option value="B2">B2 · Multidisciplinar actual</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="subcohortHelp" class="context">
+            Selecciona una subcohorte para ver la explicación de qué paciente corresponde y cuál es la fecha índice.
+          </div>
+
+          <div class="grid">
+            <div class="field">
+              <label>Cohorte del proyecto
+                <span class="help">i<span class="tip">Pre-proyecto = antes de la puesta en marcha del circuito. Post-proyecto = una vez activo el circuito y la consulta multidisciplinar.</span></span>
+              </label>
+              <select id="p_project_cohort" data-required="1">
+                <option value="">Seleccionar...</option>
+                <option>Pre-proyecto</option>
+                <option>Post-proyecto</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Origen de derivación
+                <span class="help">i<span class="tip">Opcional. Es especialmente útil en A1/A2 para saber si llega desde AP, Urgencias, Cirugía, Dermatología o Telederma. En B1/B2 puede ser menos discriminativo si todos proceden de cirugía.</span></span>
+              </label>
+              <select id="p_origin">
+                <option value="">Seleccionar...</option>
+                <option>Atención Primaria</option>
+                <option>Urgencias</option>
+                <option>Cirugía General</option>
+                <option>Cirugía Plástica</option>
+                <option>Dermatología</option>
+                <option>Telederma</option>
+                <option>Otro</option>
+                <option>No disponible</option>
+                <option>No aplica</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Servicio que activa la entrada en multidisciplinar
+              <span class="help">i<span class="tip">Opcional. Útil en B1/B2 para saber si la entrada en multidisciplinar la activa Dermatología, Cirugía General, Cirugía Plástica, Urgencias u otro. Si no aplica, marcar No aplica.</span></span>
+            </label>
+            <select id="p_md_trigger">
+              <option value="">Seleccionar...</option>
+              <option>Dermatología</option>
+              <option>Cirugía General</option>
+              <option>Cirugía Plástica</option>
+              <option>Urgencias</option>
+              <option>Otro</option>
+              <option>No disponible</option>
+              <option>No aplica</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card" id="sec2">
+          <h2>2. Fechas clave y fecha índice <span class="pill">Principal</span></h2>
+          <p class="lead">La fecha índice es el punto que separa el “antes” y los 12 meses posteriores de análisis.</p>
+
+          <div class="grid">
+            <div class="field">
+              <label>Fecha primer contacto sanitario relacionado con HS
+                <span class="help">i<span class="tip">Primera fecha localizada de contacto sanitario relacionado con HS o lesiones compatibles: abscesos recurrentes, fístulas, nódulos inflamatorios, drenajes, curas o cirugía en localizaciones típicas. Puede estar en AP, Urgencias, Cirugía, Dermatología o informes de ingreso.</span></span>
+              </label>
+              <input type="date" id="p_first_contact" data-required="1"/>
+            </div>
+            <div class="field">
+              <label>Fecha primer diagnóstico dermatológico correcto
+                <span class="help">i<span class="tip">En A1/A2 esta es la fecha índice. En B1/B2 puede coincidir con entrada en multidisciplinar si allí recibe por primera vez el diagnóstico dermatológico correcto.</span></span>
+              </label>
+              <input type="date" id="p_derm_dx"/>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="field">
+              <label>Fecha entrada en consulta multidisciplinar
+                <span class="help">i<span class="tip">En B1/B2 esta es la fecha índice. En A1/A2 puede dejarse en blanco o marcar No aplica si el paciente no entra en multidisciplinar.</span></span>
+              </label>
+              <input type="date" id="p_md_entry"/>
+            </div>
+            <div class="field">
+              <label>Fecha índice del análisis
+                <span class="help">i<span class="tip">A1/A2: primer diagnóstico dermatológico correcto. B1/B2: primera entrada en consulta multidisciplinar. Desde esta fecha se revisan los primeros 12 meses.</span></span>
+              </label>
+              <input type="date" id="p_index_date" data-required="1"/>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="field">
+              <label>¿Seguimiento completo de 12 meses?
+                <span class="help">i<span class="tip">Sí si pueden revisarse los 12 meses posteriores a la fecha índice. Si no, el paciente puede recogerse, pero se interpretará con cautela.</span></span>
+              </label>
+              <select id="p_follow12" data-required="1">
+                <option value="">Seleccionar...</option>
+                <option>Sí</option>
+                <option>No</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Notas sobre fechas
+                <span class="help">i<span class="tip">Usar si hay dudas de fecha aproximada, cambios de criterio o seguimiento incompleto.</span></span>
+              </label>
+              <input id="p_date_notes" placeholder="Opcional"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="sec3">
+          <h2>3. Situación clínica en fecha índice <span class="pill">Si consta</span></h2>
+          <p class="lead">Estos datos describen cómo llega el paciente al diagnóstico dermatológico correcto o a la multidisciplinar. Registrar solo si consta explícitamente.</p>
+
+          <div class="grid-3">
+            <div class="field">
+              <label>Hurley en fecha índice
+                <span class="help">i<span class="tip">Registrar solo si aparece documentado. Es un índice estructural/quirúrgico y relativamente burdo, pero puede servir para comparar gravedad de llegada.</span></span>
+              </label>
+              <select id="p_hurley">
+                <option value="">Seleccionar...</option>
+                <option>1</option><option>2</option><option>3</option>
+                <option>No disponible</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>IHS4 en fecha índice
+                <span class="help">i<span class="tip">Registrar solo si consta. No reconstruir retrospectivamente. Es más sensible que Hurley, pero no estará siempre disponible, especialmente en registros antiguos.</span></span>
+              </label>
+              <input id="p_ihs4" placeholder="Valor / No disponible"/>
+            </div>
+            <div class="field">
+              <label>DLQI inicial
+                <span class="help">i<span class="tip">Registrar si está recogido en consulta o enfermería. Si no aparece, No disponible.</span></span>
+              </label>
+              <input id="p_dlqi_initial" placeholder="0-30 / No disponible"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="sec4">
+          <h2>4. Recursos no quirúrgicos por periodo <span class="pill">Principal</span></h2>
+          <p class="lead">Periodo 1 = antes de la fecha índice. Periodo 2 = primeros 12 meses tras la fecha índice.</p>
+
+          <div class="grid">
+            <div class="subsection">
+              <h3>Periodo 1 · Antes de fecha índice</h3>
+              <div class="field"><label>Visitas AP relacionadas con HS <span class="help">i<span class="tip">Contactos de Atención Primaria claramente relacionados con HS o lesiones compatibles. Si se revisa y no hay, poner 0.</span></span></label><input id="p1_ap" placeholder="0 / No disponible"/></div>
+              <div class="field"><label>Visitas Urgencias relacionadas con HS <span class="help">i<span class="tip">Urgencias hospitalarias o ambulatorias por lesiones, abscesos, drenajes, curas o complicaciones relacionadas con HS.</span></span></label><input id="p1_urg" placeholder="0 / No disponible"/></div>
+              <div class="field"><label>Visitas Cirugía</label><input id="p1_surg_visits" placeholder="0 / No disponible"/></div>
+              <div class="field"><label>Visitas Dermatología</label><input id="p1_derm_visits" placeholder="0 / No disponible"/></div>
+              <div class="field"><label>Visitas Enfermería/curas <span class="help">i<span class="tip">En periodo previo suele ser enfermería de cirugía o curas. Registrar solo actividad relacionada con HS.</span></span></label><input id="p1_nurse" placeholder="0 / No disponible"/></div>
+              <div class="field"><label>Ciclos antibióticos AP <span class="help">i<span class="tip">Opcional. Solo si se localiza fácilmente. Si exige revisar prescripción de forma exhaustiva, No disponible.</span></span></label><input id="p1_abx" placeholder="Opcional / No disponible"/></div>
+            </div>
+
+            <div class="subsection">
+              <h3>Periodo 2 · 12 meses tras fecha índice</h3>
+              <div class="field"><label>Visitas AP relacionadas con HS</label><input id="p2_ap" placeholder="0 / No disponible"/></div>
+              <div class="field"><label>Visitas Urgencias relacionadas con HS</label><input id="p2_urg" placeholder="0 / No disponible"/></div>
+              <div class="field"><label>Visitas Cirugía</label><input id="p2_surg_visits" placeholder="0 / No disponible"/></div>
+              <div class="field"><label>Visitas Dermatología</label><input id="p2_derm_visits" placeholder="0 / No disponible"/></div>
+              <div class="field"><label>Visitas Enfermería/curas <span class="help">i<span class="tip">En periodo post puede incluir enfermería de consulta multidisciplinar, curas, anamnesis o seguimiento.</span></span></label><input id="p2_nurse" placeholder="0 / No disponible"/></div>
+              <div class="field"><label>Ciclos antibióticos AP <span class="help">i<span class="tip">Opcional. Solo si aparece fácilmente.</span></span></label><input id="p2_abx" placeholder="Opcional / No disponible"/></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="sec5">
+          <h2>5. Intervenciones quirúrgicas e ingresos asociados <span class="pill">Dinámico</span></h2>
+          <p class="lead">Añade cada intervención. Si la intervención tuvo ingreso asociado, márcalo dentro de la propia intervención. Así no se separan artificialmente cirugía e ingreso.</p>
+          <div id="surgeries" class="event-list"></div>
+          <div class="actions">
+            <button class="btn sage" onclick="addSurgery()">+ Añadir intervención quirúrgica</button>
+          </div>
+
+          <div class="subsection">
+            <h3>Hospitalizaciones no asociadas directamente a una intervención</h3>
+            <p class="lead">Usar solo si hay ingresos relacionados con HS que no correspondan a una cirugía concreta.</p>
+            <div id="standaloneHosp" class="event-list"></div>
+            <button class="btn ghost" onclick="addStandaloneHosp()">+ Añadir ingreso no quirúrgico</button>
+          </div>
+        </div>
+
+        <div class="card" id="sec6">
+          <h2>6. Tratamiento y resultado durante seguimiento <span class="pill">Principal</span></h2>
+          <p class="lead">Estos datos se interpretan tras la fecha índice, especialmente durante los 12 meses posteriores.</p>
+
+          <div class="grid">
+            <div class="field">
+              <label>¿Recibió biológico?
+                <span class="help">i<span class="tip">Registrar Sí/No. No se piden dosis ni línea. La herramienta analítica interna podrá decidir luego si incorpora coste farmacológico.</span></span>
+              </label>
+              <select id="p_biologic">
+                <option value="">Seleccionar...</option>
+                <option>Sí</option><option>No</option><option>No disponible</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Fármaco/marca y fecha de inicio
+                <span class="help">i<span class="tip">Ejemplo: adalimumab, secukinumab, bimekizumab u otro. Registrar fecha de inicio si consta.</span></span>
+              </label>
+              <input id="p_biologic_drug" placeholder="Fármaco / marca"/>
+              <input type="date" id="p_biologic_date" style="margin-top:7px"/>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="field">
+              <label>¿Control clínico alcanzado?
+                <span class="help">i<span class="tip">Registrar si consta estabilidad/control clínico. Puede basarse en criterio clínico documentado, no necesariamente en índice perfecto.</span></span>
+              </label>
+              <select id="p_control">
+                <option value="">Seleccionar...</option>
+                <option>Sí</option><option>No</option><option>No disponible</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Fecha de control clínico
+                <span class="help">i<span class="tip">Rellenar solo si se ha alcanzado control y hay fecha documentada o razonablemente identificable.</span></span>
+              </label>
+              <input type="date" id="p_control_date"/>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>DLQI a 6-12 meses
+              <span class="help">i<span class="tip">Registrar si consta. Si no se dispone, No disponible.</span></span>
+            </label>
+            <input id="p_dlqi_follow" placeholder="0-30 / No disponible"/>
+          </div>
+        </div>
+
+        <div class="card" id="sec7">
+          <h2>7. Observaciones</h2>
+          <textarea id="p_notes" placeholder="Dudas de fechas, matices clínicos, información cualitativa relevante, motivo por el que algún dato no está disponible..."></textarea>
+          <div class="actions">
+            <button class="btn sage" onclick="savePatient()">Guardar paciente</button>
+            <button class="btn ghost" onclick="clearPatientForm()">Limpiar ficha</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="plasticPanel" class="panel">
+    <div class="card">
+      <h2>Deep dive · Cirugía Plástica</h2>
+      <p class="lead">Este módulo permite registrar pacientes que han pasado por Cirugía Plástica una o varias veces. No es una quinta cohorte general: es un subanálisis quirúrgico específico.</p>
+
+      <div class="grid">
+        <div class="field">
+          <label>Código paciente anonimizado <span class="help">i<span class="tip">No introducir CIP ni número de historia.</span></span></label>
+          <input id="pl_code"/>
+        </div>
+        <div class="field">
+          <label>Grupo</label>
+          <select id="pl_group">
+            <option value="">Seleccionar...</option>
+            <option>Pre-circuito Plástica</option>
+            <option>Post-circuito derivado desde multidisciplinar</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Observaciones del caso</label>
+        <textarea id="pl_notes" placeholder="Opcional"></textarea>
+      </div>
+
+      <h3>Intervenciones por Cirugía Plástica</h3>
+      <p class="lead">Añade tantas intervenciones como haya tenido el paciente.</p>
+      <div id="plasticEvents" class="event-list"></div>
+      <div class="actions">
+        <button class="btn sage" onclick="addPlasticEvent()">+ Añadir intervención de Plástica</button>
+        <button class="btn primary" onclick="savePlasticCase()">Guardar caso Plástica</button>
+        <button class="btn ghost" onclick="clearPlasticForm()">Limpiar</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="recordsPanel" class="panel">
+    <div class="kpi">
+      <div class="kpi-card"><b id="kpiPatients">0</b><span>Pacientes</span></div>
+      <div class="kpi-card"><b id="kpiSurg">0</b><span>Intervenciones</span></div>
+      <div class="kpi-card"><b id="kpiHosp">0</b><span>Ingresos no quirúrgicos</span></div>
+      <div class="kpi-card"><b id="kpiPlastic">0</b><span>Casos Plástica</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Pacientes guardados</h2>
+      <div class="table-wrap"><table id="patientsTable"></table></div>
+    </div>
+    <div class="card">
+      <h2>Casos de Cirugía Plástica</h2>
+      <div class="table-wrap"><table id="plasticTable"></table></div>
+    </div>
+  </section>
+
+  <section id="exportPanel" class="panel">
+    <div class="card">
+      <h2>Exportar / importar</h2>
+      <p class="lead">La herramienta guarda automáticamente la sesión en este navegador. Para continuar en otro ordenador o prevenir pérdidas, exporta el JSON de seguridad e impórtalo al retomar.</p>
+      <div class="actions">
+        <button class="btn primary" onclick="exportAllCSV()">Descargar CSVs</button>
+        <button class="btn sage" onclick="exportJSON()">Descargar JSON de seguridad</button>
+        <button class="btn ghost" onclick="importJSON()">Importar JSON anterior</button>
+        <button class="btn warn" onclick="clearAllData()">Borrar datos locales</button>
+      </div>
+      <div class="notice warn" style="box-shadow:none;margin-top:16px;">
+        Los CSV se descargan por tablas: pacientes, intervenciones quirúrgicas, ingresos no quirúrgicos, casos de Plástica e intervenciones de Plástica. El JSON conserva toda la sesión para continuar más adelante.
+      </div>
+    </div>
+  </section>
+
+  <p class="footer-note">HS Cáceres · Asistente local de extracción retrospectiva · Los datos no salen del navegador</p>
+</main>
+
+<script>
+const STORAGE_KEY = "hs_caceres_capture_v2";
+let state = loadState();
+
+function defaultState(){ return {patients:[], surgeries:[], standaloneHosp:[], plasticCases:[], plasticEvents:[]}; }
+function loadState(){
+  try{ const raw = localStorage.getItem(STORAGE_KEY); if(raw) return JSON.parse(raw); }catch(e){}
+  return defaultState();
+}
+function persist(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateSessionNotice(); updateKpis(); refreshTables();
+}
+function updateSessionNotice(){
+  const n = document.getElementById("sessionNotice");
+  const total = state.patients.length + state.plasticCases.length + state.surgeries.length + state.standaloneHosp.length + state.plasticEvents.length;
+  n.innerHTML = total
+    ? `<strong>Sesión detectada:</strong> hay ${state.patients.length} pacientes, ${state.surgeries.length} intervenciones, ${state.standaloneHosp.length} ingresos no quirúrgicos y ${state.plasticCases.length} casos de Plástica guardados en este navegador. Puedes continuar trabajando o exportar un JSON de seguridad.`
+    : `<strong>Nueva sesión:</strong> todavía no hay registros guardados en este navegador.`;
+}
+
+document.querySelectorAll(".tab").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+    refreshTables(); updateKpis();
+  });
+});
+
+document.querySelectorAll("input,select,textarea").forEach(el=>{
+  el.addEventListener("input", updateCompletion);
+  el.addEventListener("change", updateCompletion);
+});
+
+function val(id){ return document.getElementById(id)?.value || ""; }
+function set(id, value){ const el=document.getElementById(id); if(el) el.value=value; }
+function q(el, sel){ return el.querySelector(sel)?.value || ""; }
+function uid(){ return (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()+Math.random()); }
+function daysBetween(a,b){
+  if(!a || !b) return "";
+  const d1=new Date(a), d2=new Date(b);
+  const diff=Math.round((d2-d1)/(1000*60*60*24));
+  return isNaN(diff) ? "" : diff;
+}
+function escapeHTML(s){ return String(s ?? "").replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+function onSubcohortChange(){
+  const s = val("p_subcohort");
+  const h = document.getElementById("subcohortHelp");
+  let html = "Selecciona una subcohorte para ver la explicación.";
+  if(s==="A1"){
+    html = "<strong>A1 · Diagnóstico dermatológico pre-proyecto.</strong><br>Paciente diagnosticado por Dermatología antes del proyecto. Fecha índice = primer diagnóstico dermatológico correcto.";
+    set("p_project_cohort","Pre-proyecto");
+    if(val("p_derm_dx")) set("p_index_date", val("p_derm_dx"));
+  }
+  if(s==="A2"){
+    html = "<strong>A2 · Diagnóstico dermatológico post-proyecto.</strong><br>Paciente diagnosticado actualmente por Dermatología/telederma/circuito mejorado. Fecha índice = primer diagnóstico dermatológico correcto.";
+    set("p_project_cohort","Post-proyecto");
+    if(val("p_derm_dx")) set("p_index_date", val("p_derm_dx"));
+  }
+  if(s==="B1"){
+    html = "<strong>B1 · Multidisciplinar inicial.</strong><br>Primeros pacientes de la consulta multidisciplinar. Fecha índice = primera entrada en multidisciplinar.";
+    set("p_project_cohort","Post-proyecto");
+    if(val("p_md_entry")) set("p_index_date", val("p_md_entry"));
+  }
+  if(s==="B2"){
+    html = "<strong>B2 · Multidisciplinar actual.</strong><br>Pacientes actuales redirigidos antes al circuito multidisciplinar. Fecha índice = primera entrada en multidisciplinar.";
+    set("p_project_cohort","Post-proyecto");
+    if(val("p_md_entry")) set("p_index_date", val("p_md_entry"));
+  }
+  h.innerHTML = html;
+  updateCompletion();
+}
+document.getElementById("p_derm_dx").addEventListener("change", onSubcohortChange);
+document.getElementById("p_md_entry").addEventListener("change", onSubcohortChange);
+
+function updateCompletion(){
+  const required = Array.from(document.querySelectorAll("#patientPanel [data-required='1']"));
+  const filled = required.filter(x=>x.value && x.value.trim() !== "").length;
+  const pct = required.length ? Math.round(filled/required.length*100) : 0;
+  document.getElementById("completionText").textContent = pct + "%";
+  document.getElementById("completionBar").style.width = pct + "%";
+}
+
+function surgeryCard(data={}){
+  const id = data.event_id || uid();
+  return `<div class="event-card" data-id="${id}">
+    <button class="remove" onclick="this.parentElement.remove()">×</button>
+    <h4>Intervención quirúrgica</h4>
+    <div class="grid">
+      <div class="field"><label>Periodo</label><select class="s_period"><option ${data.period==="Periodo 1"?"selected":""}>Periodo 1</option><option ${data.period==="Periodo 2"?"selected":""}>Periodo 2</option></select></div>
+      <div class="field"><label>Fecha intervención</label><input type="date" class="s_date" value="${escapeHTML(data.date||"")}"/></div>
+      <div class="field"><label>Servicio que interviene</label><select class="s_service">
+        ${options(["","Dermatología","Cirugía General","Cirugía Plástica","Dermatología + Cirugía General","Otro","No disponible"], data.service)}
+      </select></div>
+      <div class="field"><label>Tipo cirugía</label><select class="s_type">${options(["","Mayor","Menor","No disponible"], data.type)}</select></div>
+    </div>
+    <div class="grid">
+      <div class="field"><label>¿Reintervención? <span class="help">i<span class="tip">Cirugía por recidiva, persistencia, complicación o ampliación/corrección de una cirugía previa. Debe contarse también dentro del total de cirugías.</span></span></label><select class="s_reintervention">${options(["","Sí","No","No disponible"], data.reintervention)}</select></div>
+      <div class="field"><label>Localización/procedimiento</label><input class="s_location" value="${escapeHTML(data.location_procedure||"")}" placeholder="Si consta"/></div>
+    </div>
+    <div class="subsection">
+      <h3>Ingreso asociado a esta intervención</h3>
+      <div class="grid">
+        <div class="field"><label>¿Tuvo ingreso?</label><select class="s_admitted">${options(["","Sí","No","No disponible"], data.admitted)}</select></div>
+        <div class="field"><label>Días de ingreso</label><input class="s_admission_days" value="${escapeHTML(data.admission_days||"")}" placeholder="0 / No disponible"/></div>
+        <div class="field"><label>Tipo ingreso</label><select class="s_admission_type">${options(["","Programado","Urgente","Mixto","No disponible"], data.admission_type)}</select></div>
+        <div class="field"><label>Servicio responsable ingreso</label><select class="s_admission_service">${options(["","Cirugía General","Cirugía Plástica","Otro","No disponible"], data.admission_service)}</select></div>
+      </div>
+    </div>
+    <div class="field"><label>Observaciones</label><input class="s_notes" value="${escapeHTML(data.notes||"")}" placeholder="Opcional"/></div>
+  </div>`;
+}
+
+function standaloneHospCard(data={}){
+  const id = data.event_id || uid();
+  return `<div class="event-card" data-id="${id}">
+    <button class="remove" onclick="this.parentElement.remove()">×</button>
+    <h4>Ingreso no quirúrgico</h4>
+    <div class="grid">
+      <div class="field"><label>Periodo</label><select class="h_period"><option ${data.period==="Periodo 1"?"selected":""}>Periodo 1</option><option ${data.period==="Periodo 2"?"selected":""}>Periodo 2</option></select></div>
+      <div class="field"><label>Fecha ingreso</label><input type="date" class="h_date" value="${escapeHTML(data.date||"")}"/></div>
+      <div class="field"><label>Días ingreso</label><input class="h_days" value="${escapeHTML(data.days||"")}" placeholder="0 / No disponible"/></div>
+      <div class="field"><label>Tipo ingreso</label><select class="h_type">${options(["","Programado","Urgente","Mixto","No disponible"], data.type)}</select></div>
+    </div>
+    <div class="field"><label>Servicio responsable</label><select class="h_service">${options(["","Cirugía General","Cirugía Plástica","Dermatología","Otro","No disponible"], data.service)}</select></div>
+    <div class="field"><label>Observaciones</label><input class="h_notes" value="${escapeHTML(data.notes||"")}"/></div>
+  </div>`;
+}
+
+function plasticEventCard(data={}){
+  const id = data.event_id || uid();
+  return `<div class="event-card" data-id="${id}">
+    <button class="remove" onclick="this.parentElement.remove()">×</button>
+    <h4>Intervención de Cirugía Plástica</h4>
+    <div class="grid">
+      <div class="field"><label>Fecha inclusión lista quirúrgica</label><input type="date" class="pl_wait_start" value="${escapeHTML(data.wait_start||"")}"/></div>
+      <div class="field"><label>Fecha intervención</label><input type="date" class="pl_surgery_date" value="${escapeHTML(data.surgery_date||"")}"/></div>
+      <div class="field"><label>Días ingreso</label><input class="pl_admission_days" value="${escapeHTML(data.admission_days||"")}" placeholder="0 / No disponible"/></div>
+      <div class="field"><label>Tipo ingreso</label><select class="pl_admission_type">${options(["","Programado","Urgente","No disponible"], data.admission_type)}</select></div>
+      <div class="field"><label>Localización/área intervenida</label><input class="pl_location" value="${escapeHTML(data.location||"")}" placeholder="Si consta"/></div>
+      <div class="field"><label>Procedimiento</label><input class="pl_procedure" value="${escapeHTML(data.procedure||"")}" placeholder="Si consta"/></div>
+      <div class="field"><label>Recidiva documentada</label><select class="pl_recurrence">${options(["","Sí","No","No disponible"], data.recurrence)}</select></div>
+      <div class="field"><label>Reintervención documentada</label><select class="pl_reintervention">${options(["","Sí","No","No disponible"], data.reintervention)}</select></div>
+    </div>
+    <div class="field"><label>Observaciones</label><input class="pl_event_notes" value="${escapeHTML(data.notes||"")}"/></div>
+  </div>`;
+}
+
+function options(list, selected){
+  return list.map(x=>`<option ${x===selected?"selected":""}>${escapeHTML(x)}</option>`).join("");
+}
+function addSurgery(data){ document.getElementById("surgeries").insertAdjacentHTML("beforeend", surgeryCard(data)); }
+function addStandaloneHosp(data){ document.getElementById("standaloneHosp").insertAdjacentHTML("beforeend", standaloneHospCard(data)); }
+function addPlasticEvent(data){ document.getElementById("plasticEvents").insertAdjacentHTML("beforeend", plasticEventCard(data)); }
+
+function collectPatient(){
+  const code = val("p_code");
+  const patient = {
+    code,
+    subcohort: val("p_subcohort"),
+    project_cohort: val("p_project_cohort"),
+    origin: val("p_origin"),
+    md_trigger: val("p_md_trigger"),
+    first_contact: val("p_first_contact"),
+    derm_dx: val("p_derm_dx"),
+    md_entry: val("p_md_entry"),
+    index_date: val("p_index_date"),
+    follow12: val("p_follow12"),
+    date_notes: val("p_date_notes"),
+    hurley: val("p_hurley"),
+    ihs4: val("p_ihs4"),
+    dlqi_initial: val("p_dlqi_initial"),
+    p1_ap: val("p1_ap"), p1_urg: val("p1_urg"), p1_surg_visits: val("p1_surg_visits"), p1_derm_visits: val("p1_derm_visits"), p1_nurse: val("p1_nurse"), p1_abx: val("p1_abx"),
+    p2_ap: val("p2_ap"), p2_urg: val("p2_urg"), p2_surg_visits: val("p2_surg_visits"), p2_derm_visits: val("p2_derm_visits"), p2_nurse: val("p2_nurse"), p2_abx: val("p2_abx"),
+    biologic: val("p_biologic"),
+    biologic_drug: val("p_biologic_drug"),
+    biologic_date: val("p_biologic_date"),
+    control: val("p_control"),
+    control_date: val("p_control_date"),
+    dlqi_follow: val("p_dlqi_follow"),
+    notes: val("p_notes"),
+    saved_at: new Date().toISOString()
+  };
+
+  const surgeries = Array.from(document.querySelectorAll("#surgeries .event-card")).map((el,i)=>({
+    patient_code: code,
+    event_id: el.dataset.id || `${code}-Q${i+1}`,
+    period: q(el,".s_period"),
+    date: q(el,".s_date"),
+    service: q(el,".s_service"),
+    type: q(el,".s_type"),
+    reintervention: q(el,".s_reintervention"),
+    location_procedure: q(el,".s_location"),
+    admitted: q(el,".s_admitted"),
+    admission_days: q(el,".s_admission_days"),
+    admission_type: q(el,".s_admission_type"),
+    admission_service: q(el,".s_admission_service"),
+    notes: q(el,".s_notes")
+  }));
+
+  const standaloneHosp = Array.from(document.querySelectorAll("#standaloneHosp .event-card")).map((el,i)=>({
+    patient_code: code,
+    event_id: el.dataset.id || `${code}-H${i+1}`,
+    period: q(el,".h_period"),
+    date: q(el,".h_date"),
+    days: q(el,".h_days"),
+    type: q(el,".h_type"),
+    service: q(el,".h_service"),
+    notes: q(el,".h_notes")
+  }));
+
+  return {patient, surgeries, standaloneHosp};
+}
+
+function savePatient(){
+  const {patient, surgeries, standaloneHosp} = collectPatient();
+  if(!patient.code || !patient.subcohort || !patient.index_date){
+    alert("Faltan campos mínimos: código anonimizado, subcohorte y fecha índice.");
+    return;
+  }
+  state.patients = state.patients.filter(p=>p.code!==patient.code);
+  state.surgeries = state.surgeries.filter(x=>x.patient_code!==patient.code);
+  state.standaloneHosp = state.standaloneHosp.filter(x=>x.patient_code!==patient.code);
+  state.patients.push(patient);
+  state.surgeries.push(...surgeries);
+  state.standaloneHosp.push(...standaloneHosp);
+  persist();
+  alert("Paciente guardado.");
+}
+
+function loadPatient(code){
+  const p = state.patients.find(x=>x.code===code);
+  if(!p) return;
+  clearPatientForm(false);
+  Object.entries({
+    p_code:p.code, p_subcohort:p.subcohort, p_project_cohort:p.project_cohort, p_origin:p.origin, p_md_trigger:p.md_trigger,
+    p_first_contact:p.first_contact, p_derm_dx:p.derm_dx, p_md_entry:p.md_entry, p_index_date:p.index_date, p_follow12:p.follow12, p_date_notes:p.date_notes,
+    p_hurley:p.hurley, p_ihs4:p.ihs4, p_dlqi_initial:p.dlqi_initial,
+    p1_ap:p.p1_ap, p1_urg:p.p1_urg, p1_surg_visits:p.p1_surg_visits, p1_derm_visits:p.p1_derm_visits, p1_nurse:p.p1_nurse, p1_abx:p.p1_abx,
+    p2_ap:p.p2_ap, p2_urg:p.p2_urg, p2_surg_visits:p.p2_surg_visits, p2_derm_visits:p.p2_derm_visits, p2_nurse:p.p2_nurse, p2_abx:p.p2_abx,
+    p_biologic:p.biologic, p_biologic_drug:p.biologic_drug, p_biologic_date:p.biologic_date,
+    p_control:p.control, p_control_date:p.control_date, p_dlqi_follow:p.dlqi_follow, p_notes:p.notes
+  }).forEach(([id,value])=>set(id,value||""));
+  state.surgeries.filter(x=>x.patient_code===code).forEach(addSurgery);
+  state.standaloneHosp.filter(x=>x.patient_code===code).forEach(addStandaloneHosp);
+  onSubcohortChange();
+  document.querySelector("[data-tab='patientPanel']").click();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function clearPatientForm(confirmIt=true){
+  if(confirmIt && !confirm("¿Limpiar ficha actual? No borra registros ya guardados.")) return;
+  document.querySelectorAll("#patientPanel input,#patientPanel select,#patientPanel textarea").forEach(el=>el.value="");
+  document.getElementById("surgeries").innerHTML="";
+  document.getElementById("standaloneHosp").innerHTML="";
+  onSubcohortChange(); updateCompletion();
+}
+
+function collectPlasticCase(){
+  const code = val("pl_code");
+  const plasticCase = {code, group: val("pl_group"), notes: val("pl_notes"), saved_at:new Date().toISOString()};
+  const plasticEvents = Array.from(document.querySelectorAll("#plasticEvents .event-card")).map((el,i)=>({
+    case_code: code,
+    event_id: el.dataset.id || `${code}-PL${i+1}`,
+    wait_start: q(el,".pl_wait_start"),
+    surgery_date: q(el,".pl_surgery_date"),
+    waiting_days: daysBetween(q(el,".pl_wait_start"), q(el,".pl_surgery_date")),
+    admission_days: q(el,".pl_admission_days"),
+    admission_type: q(el,".pl_admission_type"),
+    location: q(el,".pl_location"),
+    procedure: q(el,".pl_procedure"),
+    recurrence: q(el,".pl_recurrence"),
+    reintervention: q(el,".pl_reintervention"),
+    notes: q(el,".pl_event_notes")
+  }));
+  return {plasticCase, plasticEvents};
+}
+function savePlasticCase(){
+  const {plasticCase, plasticEvents} = collectPlasticCase();
+  if(!plasticCase.code || !plasticCase.group){
+    alert("Faltan código y grupo.");
+    return;
+  }
+  state.plasticCases = state.plasticCases.filter(x=>x.code!==plasticCase.code);
+  state.plasticEvents = state.plasticEvents.filter(x=>x.case_code!==plasticCase.code);
+  state.plasticCases.push(plasticCase);
+  state.plasticEvents.push(...plasticEvents);
+  persist();
+  alert("Caso de Plástica guardado.");
+}
+function clearPlasticForm(){
+  document.querySelectorAll("#plasticPanel input,#plasticPanel select,#plasticPanel textarea").forEach(el=>el.value="");
+  document.getElementById("plasticEvents").innerHTML="";
+}
+function loadPlasticCase(code){
+  const c = state.plasticCases.find(x=>x.code===code);
+  if(!c) return;
+  clearPlasticForm();
+  set("pl_code", c.code); set("pl_group", c.group); set("pl_notes", c.notes);
+  state.plasticEvents.filter(x=>x.case_code===code).forEach(addPlasticEvent);
+  document.querySelector("[data-tab='plasticPanel']").click();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function updateKpis(){
+  document.getElementById("kpiPatients").textContent = state.patients.length;
+  document.getElementById("kpiSurg").textContent = state.surgeries.length;
+  document.getElementById("kpiHosp").textContent = state.standaloneHosp.length;
+  document.getElementById("kpiPlastic").textContent = state.plasticCases.length;
+}
+function refreshTables(){
+  renderTable("patientsTable", state.patients, ["code","subcohort","project_cohort","index_date","follow12","hurley","ihs4","control","biologic"], "patient");
+  renderTable("plasticTable", state.plasticCases, ["code","group","notes"], "plastic");
+}
+function renderTable(id, rows, cols, type){
+  const t = document.getElementById(id);
+  if(!rows || rows.length===0){ t.innerHTML="<tr><td>No hay registros guardados.</td></tr>"; return; }
+  t.innerHTML = `<thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}<th>Acciones</th></tr></thead><tbody>` +
+    rows.map((r,i)=>`<tr>${cols.map(c=>`<td>${escapeHTML(r[c])}</td>`).join("")}<td><button class="btn small ghost" onclick="${type==='patient'?'loadPatient':'loadPlasticCase'}('${escapeHTML(r.code)}')">Editar</button> <button class="btn small ghost" onclick="deleteRecord('${type}',${i})">Eliminar</button></td></tr>`).join("") + "</tbody>";
+}
+function deleteRecord(type, idx){
+  if(!confirm("¿Eliminar registro?")) return;
+  if(type==="patient"){
+    const code = state.patients[idx].code;
+    state.patients.splice(idx,1);
+    state.surgeries = state.surgeries.filter(x=>x.patient_code!==code);
+    state.standaloneHosp = state.standaloneHosp.filter(x=>x.patient_code!==code);
+  }
+  if(type==="plastic"){
+    const code = state.plasticCases[idx].code;
+    state.plasticCases.splice(idx,1);
+    state.plasticEvents = state.plasticEvents.filter(x=>x.case_code!==code);
+  }
+  persist();
+}
+
+function toCSV(rows){
+  if(!rows || rows.length===0) return "";
+  const headers = Array.from(rows.reduce((s,r)=>{Object.keys(r).forEach(k=>s.add(k)); return s;}, new Set()));
+  const esc = v => {
+    if(v===null || v===undefined) return "";
+    const str = String(v).replace(/"/g,'""');
+    return /[",;\n]/.test(str) ? `"${str}"` : str;
+  };
+  return "\ufeff" + headers.join(";") + "\n" + rows.map(r=>headers.map(h=>esc(r[h])).join(";")).join("\n");
+}
+function download(filename, content, type="text/plain"){
+  const blob = new Blob([content], {type});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 500);
+}
+function exportAllCSV(){
+  const stamp = new Date().toISOString().slice(0,10);
+  download(`HS_Caceres_Pacientes_${stamp}.csv`, toCSV(state.patients), "text/csv;charset=utf-8");
+  download(`HS_Caceres_Intervenciones_Qx_${stamp}.csv`, toCSV(state.surgeries), "text/csv;charset=utf-8");
+  download(`HS_Caceres_Ingresos_No_Qx_${stamp}.csv`, toCSV(state.standaloneHosp), "text/csv;charset=utf-8");
+  download(`HS_Caceres_Plastica_Casos_${stamp}.csv`, toCSV(state.plasticCases), "text/csv;charset=utf-8");
+  download(`HS_Caceres_Plastica_Intervenciones_${stamp}.csv`, toCSV(state.plasticEvents), "text/csv;charset=utf-8");
+}
+function exportJSON(){
+  const stamp = new Date().toISOString().slice(0,10);
+  download(`HS_Caceres_Backup_${stamp}.json`, JSON.stringify(state,null,2), "application/json;charset=utf-8");
+}
+function importJSON(){
+  const input = document.createElement("input");
+  input.type="file"; input.accept=".json,application/json";
+  input.onchange = e=>{
+    const file = e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const data = JSON.parse(reader.result);
+        if(!data.patients || !data.surgeries || !data.standaloneHosp || !data.plasticCases || !data.plasticEvents) throw new Error("Formato no reconocido.");
+        state = data; persist();
+        alert("JSON importado correctamente. Puedes continuar la sesión.");
+      }catch(err){ alert("No se pudo importar el JSON: " + err.message); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+function clearAllData(){
+  if(!confirm("Esto borrará todos los datos guardados en este navegador. ¿Continuar?")) return;
+  state = {patients:[], surgeries:[], standaloneHosp:[], plasticCases:[], plasticEvents:[]};
+  persist(); refreshTables(); updateKpis();
+}
+
+updateSessionNotice();
+updateCompletion();
+refreshTables();
+updateKpis();
+</script>
+</body>
+</html>
